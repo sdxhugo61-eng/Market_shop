@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dokon Maxsulot Sotuv Dasturi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <nav class="bg-blue-600 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold"><i class="fas fa-store"></i> Dokon Boshqaruv</h1>
+            <button onclick="showOrderModal()" class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg">
+                <i class="fas fa-shopping-cart"></i> Online Buyurtma
+            </button>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-6">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-green-500">
+                <div class="text-gray-500 text-sm">Sotilgan</div>
+                <div class="text-3xl font-bold text-green-600" id="soldCount">0</div>
+                <div class="text-xs text-gray-400">ta maxsulot</div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-blue-500">
+                <div class="text-gray-500 text-sm">Kelgan</div>
+                <div class="text-3xl font-bold text-blue-600" id="customerCount">0</div>
+                <div class="text-xs text-gray-400">ta haridor</div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-yellow-500">
+                <div class="text-gray-500 text-sm">Qolgan</div>
+                <div class="text-3xl font-bold text-yellow-600" id="remainingCount">0</div>
+                <div class="text-xs text-gray-400">ta maxsulot</div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-emerald-500">
+                <div class="text-gray-500 text-sm">Foyda</div>
+                <div class="text-3xl font-bold text-emerald-600" id="profit">0</div>
+                <div class="text-xs text-gray-400">so'm</div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-md border-l-4 border-red-500">
+                <div class="text-gray-500 text-sm">Zarar</div>
+                <div class="text-3xl font-bold text-red-600" id="loss">0</div>
+                <div class="text-xs text-gray-400">so'm</div>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h2 class="text-xl font-bold mb-4 text-gray-700"><i class="fas fa-box"></i> Maxsulotlar</h2>
+                <div class="mb-4 flex gap-2">
+                    <input type="text" id="productName" placeholder="Maxsulot nomi" class="flex-1 p-2 border rounded-lg">
+                    <input type="number" id="productPrice" placeholder="Sotish narxi" class="w-32 p-2 border rounded-lg">
+                    <input type="number" id="productCost" placeholder="Xarid narxi" class="w-32 p-2 border rounded-lg">
+                    <input type="number" id="productQty" placeholder="Soni" class="w-24 p-2 border rounded-lg">
+                    <button onclick="addProduct()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-100">
+                            <tr>
+                                <th class="p-3 text-left">Maxsulot</th>
+                                <th class="p-3 text-left">Sotish</th>
+                                <th class="p-3 text-left">Xarid</th>
+                                <th class="p-3 text-left">Soni</th>
+                                <th class="p-3 text-left">Amallar</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTable"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <h2 class="text-xl font-bold mb-4 text-gray-700"><i class="fas fa-users"></i> Haridorlar</h2>
+                <div class="mb-4 flex gap-2">
+                    <input type="text" id="customerName" placeholder="Haridor ismi" class="flex-1 p-2 border rounded-lg">
+                    <input type="tel" id="customerPhone" placeholder="Telefon" class="w-40 p-2 border rounded-lg">
+                    <button onclick="addCustomer()" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                <div class="overflow-x-auto max-h-80 overflow-y-auto">
+                    <table class="w-full">
+                        <thead class="bg-gray-100 sticky top-0">
+                            <tr>
+                                <th class="p-3 text-left">Haridor</th>
+                                <th class="p-3 text-left">Telefon</th>
+                                <th class="p-3 text-left">Kelgan vaqt</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customerTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md p-6 mt-6">
+            <h2 class="text-xl font-bold mb-4 text-gray-700"><i class="fas fa-history"></i> Sotuvlar Tarixi</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-100">
+                        <tr>
+                            <th class="p-3 text-left">Vaqt</th>
+                            <th class="p-3 text-left">Maxsulot</th>
+                            <th class="p-3 text-left">Haridor</th>
+                            <th class="p-3 text-left">Soni</th>
+                            <th class="p-3 text-left">Jami</th>
+                            <th class="p-3 text-left">Foyda</th>
+                        </tr>
+                    </thead>
+                    <tbody id="salesTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="orderModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-lg mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Online Buyurtma</h2>
+                <button onclick="closeOrderModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <input type="text" id="orderCustomerName" placeholder="Ismingiz" class="w-full p-3 border rounded-lg">
+                <input type="tel" id="orderCustomerPhone" placeholder="Telefon raqamingiz" class="w-full p-3 border rounded-lg">
+                <select id="orderProduct" class="w-full p-3 border rounded-lg"></select>
+                <input type="number" id="orderQty" placeholder="Miqdori" class="w-full p-3 border rounded-lg" min="1" value="1">
+                <textarea id="orderNote" placeholder="Izoh (ixtiyoriy)" class="w-full p-3 border rounded-lg" rows="3"></textarea>
+                <button onclick="submitOrder()" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 font-bold">
+                    Buyurtmani Yuborish
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="orderListModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 w-full max-w-2xl mx-4 max-h-[80vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold">Online Buyurtmalar</h2>
+                <button onclick="closeOrderListModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div id="orderList"></div>
+        </div>
+    </div>
+
+    <div class="fixed bottom-4 right-4 flex flex-col gap-2">
+        <button onclick="showOrderListModal()" class="bg-purple-600 text-white p-4 rounded-full shadow-lg hover:bg-purple-700" title="Buyurtmalar">
+            <i class="fas fa-shopping-bag text-xl"></i>
+        </button>
+    </div>
+
+    <script>
+        let products = JSON.parse(localStorage.getItem('products')) || [
+            { id: 1, name: 'Non', price: 5000, cost: 3000, qty: 100 },
+            { id: 2, name: 'Sut', price: 12000, cost: 8000, qty: 50 },
+            { id: 3, name: 'Nonushta', price: 25000, cost: 18000, qty: 30 },
+        ];
+        let customers = JSON.parse(localStorage.getItem('customers')) || [];
+        let sales = JSON.parse(localStorage.getItem('sales')) || [];
+        let orders = JSON.parse(localStorage.getItem('orders')) || [];
+        let totalProfit = 0;
+        let totalLoss = 0;
+
+        function saveData() {
+            localStorage.setItem('products', JSON.stringify(products));
+            localStorage.setItem('customers', JSON.stringify(customers));
+            localStorage.setItem('sales', JSON.stringify(sales));
+            localStorage.setItem('orders', JSON.stringify(orders));
+        }
+
+        function updateStats() {
+            const sold = sales.reduce((sum, s) => sum + s.qty, 0);
+            document.getElementById('soldCount').textContent = sold;
+            document.getElementById('customerCount').textContent = customers.length;
+            const remaining = products.reduce((sum, p) => sum + p.qty, 0);
+            document.getElementById('remainingCount').textContent = remaining;
+            document.getElementById('profit').textContent = totalProfit.toLocaleString();
+            document.getElementById('loss').textContent = totalLoss.toLocaleString();
+        }
+
+        function renderProducts() {
+            const tbody = document.getElementById('productTable');
+            tbody.innerHTML = products.map(p => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-3">${p.name}</td>
+                    <td class="p-3">${p.price.toLocaleString()} so'm</td>
+                    <td class="p-3">${p.cost.toLocaleString()} so'm</td>
+                    <td class="p-3">${p.qty}</td>
+                    <td class="p-3">
+                        <button onclick="sellProduct(${p.id})" class="bg-green-500 text-white px-2 py-1 rounded hover:bg-green-600 mr-1">
+                            <i class="fas fa-sell"></i> Sot
+                        </button>
+                        <button onclick="deleteProduct(${p.id})" class="bg-red-500 text-white px-2 py-1 rounded hover:bg-red-600">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+            updateOrderProductSelect();
+        }
+
+        function renderCustomers() {
+            const tbody = document.getElementById('customerTable');
+            tbody.innerHTML = customers.map(c => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-3">${c.name}</td>
+                    <td class="p-3">${c.phone}</td>
+                    <td class="p-3">${c.time}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderSales() {
+            const tbody = document.getElementById('salesTable');
+            tbody.innerHTML = sales.map(s => `
+                <tr class="border-b hover:bg-gray-50">
+                    <td class="p-3">${s.time}</td>
+                    <td class="p-3">${s.productName}</td>
+                    <td class="p-3">${s.customerName}</td>
+                    <td class="p-3">${s.qty}</td>
+                    <td class="p-3 text-green-600 font-bold">${s.total.toLocaleString()} so'm</td>
+                    <td class="p-3 ${s.profit >= 0 ? 'text-green-600' : 'text-red-600'}">${s.profit.toLocaleString()} so'm</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('orderList');
+            if (orders.length === 0) {
+                container.innerHTML = '<p class="text-gray-500 text-center py-4">Buyurtmalar yo\'q</p>';
+                return;
+            }
+            container.innerHTML = orders.map(o => `
+                <div class="border rounded-lg p-4 mb-3 ${o.status === 'new' ? 'bg-blue-50' : o.status === 'accepted' ? 'bg-green-50' : 'bg-gray-50'}">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <p class="font-bold">${o.customerName}</p>
+                            <p class="text-sm">${o.phone}</p>
+                            <p class="text-sm">Maxsulot: ${o.productName} x ${o.qty}</p>
+                            <p class="text-sm text-gray-600">Izoh: ${o.note || '-'}</p>
+                            <p class="text-xs text-gray-500">${o.orderTime}</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button onclick="acceptOrder(${o.id})" class="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600">
+                                Qabul
+                            </button>
+                            <button onclick="completeOrder(${o.id})" class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600">
+                                Bajarildi
+                            </button>
+                            <button onclick="rejectOrder(${o.id})" class="bg-red-500 text-white px-3 py-1 rounded hover:bg-red-600">
+                                Rad
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addProduct() {
+            const name = document.getElementById('productName').value;
+            const price = parseInt(document.getElementById('productPrice').value);
+            const cost = parseInt(document.getElementById('productCost').value);
+            const qty = parseInt(document.getElementById('productQty').value);
+
+            if (!name || !price || !cost || !qty) {
+                alert('Barcha maydonlarni to\'ldiring!');
+                return;
+            }
+
+            products.push({ id: Date.now(), name, price, cost, qty });
+            saveData();
+            renderProducts();
+            updateStats();
+            clearProductInputs();
+        }
+
+        function deleteProduct(id) {
+            if (confirm('Maxsulotni o\'chirmoqchimisiz?')) {
+                products = products.filter(p => p.id !== id);
+                saveData();
+                renderProducts();
+                updateStats();
+            }
+        }
+
+        function sellProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product || product.qty <= 0) {
+                alert('Maxsulot qolmagan!');
+                return;
+            }
+
+            const qty = prompt(`Sotish miqdori (jami: ${product.qty})`, 1);
+            if (!qty || qty <= 0) return;
+            if (qty > product.qty) {
+                alert('Bunday ko\'p maxsulot yo\'q!');
+                return;
+            }
+
+            const customerName = prompt('Haridor ismi:', 'Mehmon');
+            const total = product.price * qty;
+            const profit = (product.price - product.cost) * qty;
+
+            if (profit >= 0) {
+                totalProfit += profit;
+            } else {
+                totalLoss += Math.abs(profit);
+            }
+
+            product.qty -= qty;
+            const now = new Date();
+            const time = `${now.getDate()}/${now.getMonth()+1} ${now.getHours()}:${now.getMinutes()}`;
+
+            sales.unshift({
+                productName: product.name,
+                customerName: customerName || 'Mehmon',
+                qty: parseInt(qty),
+                total,
+                profit,
+                time
+            });
+
+            customers.unshift({
+                name: customerName || 'Mehmon',
+                phone: '-',
+                time
+            });
+
+            saveData();
+            renderProducts();
+            renderSales();
+            renderCustomers();
+            updateStats();
+        }
+
+        function addCustomer() {
+            const name = document.getElementById('customerName').value;
+            const phone = document.getElementById('customerPhone').value;
+
+            if (!name) {
+                alert('Haridor ismini kiriting!');
+                return;
+            }
+
+            const now = new Date();
+            const time = `${now.getDate()}/${now.getMonth()+1} ${now.getHours()}:${now.getMinutes()}`;
+
+            customers.unshift({ name, phone: phone || '-', time });
+            saveData();
+            renderCustomers();
+            updateStats();
+            clearCustomerInputs();
+        }
+
+        function clearProductInputs() {
+            document.getElementById('productName').value = '';
+            document.getElementById('productPrice').value = '';
+            document.getElementById('productCost').value = '';
+            document.getElementById('productQty').value = '';
+        }
+
+        function clearCustomerInputs() {
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerPhone').value = '';
+        }
+
+        function showOrderModal() {
+            document.getElementById('orderModal').classList.remove('hidden');
+            updateOrderProductSelect();
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').classList.add('hidden');
+            document.getElementById('orderCustomerName').value = '';
+            document.getElementById('orderCustomerPhone').value = '';
+            document.getElementById('orderQty').value = '1';
+            document.getElementById('orderNote').value = '';
+        }
+
+        function updateOrderProductSelect() {
+            const select = document.getElementById('orderProduct');
+            select.innerHTML = products.map(p => 
+                `<option value="${p.id}">${p.name} - ${p.price.toLocaleString()} so'm (${p.qty} dona)</option>`
+            ).join('');
+        }
+
+        function submitOrder() {
+            const name = document.getElementById('orderCustomerName').value;
+            const phone = document.getElementById('orderCustomerPhone').value;
+            const productId = parseInt(document.getElementById('orderProduct').value);
+            const qty = parseInt(document.getElementById('orderQty').value);
+            const note = document.getElementById('orderNote').value;
+
+            if (!name || !phone) {
+                alert('Ism va telefon raqamini kiriting!');
+                return;
+            }
+
+            const product = products.find(p => p.id === productId);
+            if (!product || qty > product.qty) {
+                alert('Maxsulot yetarli emas!');
+                return;
+            }
+
+            const now = new Date();
+            orders.unshift({
+                id: Date.now(),
+                customerName: name,
+                phone,
+                productName: product.name,
+                productId,
+                qty,
+                note,
+                total: product.price * qty,
+                status: 'new',
+                orderTime: `${now.getDate()}/${now.getMonth()+1} ${now.getHours()}:${now.getMinutes()}`
+            });
+
+            saveData();
+            closeOrderModal();
+            alert('Buyurtma qabul qilindi!');
+        }
+
+        function acceptOrder(id) {
+            const order = orders.find(o => o.id === id);
+            if (order) {
+                order.status = 'accepted';
+                saveData();
+                renderOrders();
+            }
+        }
+
+        function completeOrder(id) {
+            const order = orders.find(o => o.id === id);
+            if (order) {
+                const product = products.find(p => p.id === order.productId);
+                if (product) {
+                    product.qty -= order.qty;
+                    const profit = (product.price - product.cost) * order.qty;
+                    if (profit >= 0) totalProfit += profit;
+                    else totalLoss += Math.abs(profit);
+
+                    const now = new Date();
+                    sales.unshift({
+                        productName: product.name,
+                        customerName: order.customerName,
+                        qty: order.qty,
+                        total: order.total,
+                        profit,
+                        time: `${now.getDate()}/${now.getMonth()+1} ${now.getHours()}:${now.getMinutes()}`
+                    });
+                }
+                orders = orders.filter(o => o.id !== id);
+                saveData();
+                renderProducts();
+                renderSales();
+                renderOrders();
+                updateStats();
+            }
+        }
+
+        function rejectOrder(id) {
+            if (confirm('Buyurtmani rad etmoqchimisiz?')) {
+                orders = orders.filter(o => o.id !== id);
+                saveData();
+                renderOrders();
+            }
+        }
+
+        function showOrderListModal() {
+            document.getElementById('orderListModal').classList.remove('hidden');
+            renderOrders();
+        }
+
+        function closeOrderListModal() {
+            document.getElementById('orderListModal').classList.add('hidden');
+        }
+
+        renderProducts();
+        renderCustomers();
+        renderSales();
+        updateStats();
+    </script>
+</body>
+</html>
